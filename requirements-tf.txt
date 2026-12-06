@@ -1,0 +1,5 @@
+# Facultatif, a installer seulement si la connexion le permet :
+#   pip install -r requirements-tf.txt
+tensorflow
+tensorboard
+jupyterlab

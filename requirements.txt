@@ -1,0 +1,19 @@
+# Installation legere (environ 300 Mo) : suffisante pour travailler en local.
+# TensorFlow est FACULTATIF en local : l'entrainement se fait sur Colab/Kaggle.
+numpy
+scipy
+pandas
+scikit-learn
+matplotlib
+seaborn
+tqdm
+pytest
+opencv-python
+av
+imageio
+scikit-image
+pillow
+PyWavelets
+galois
+reedsolo
+pycryptodome
