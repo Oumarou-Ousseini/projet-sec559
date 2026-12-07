@@ -33,12 +33,16 @@ def test_table_quantification():
 
 def test_limiter_plage():
     y = limiter_plage(np.array([[0, 16, 100, 235, 255]], dtype=np.uint8))
-    assert y.min() == 16 and y.max() == 235
+    assert y.min() == 32 and y.max() == 223
 
 
-def test_dc_jamais_utilise():
+def test_dc_et_hautes_frequences_jamais_utilises():
     q = y_vers_coefficients(image_synthetique())
-    assert (vecteur_ac(q).reshape(q.shape)[..., 0, 0] == 0).all()
+    v = vecteur_ac(q).reshape(q.shape)
+    assert (v[..., 0, 0] == 0).all()                                  # DC exclu
+    Q = table_quantification()
+    assert (v[..., Q > 40] == 0).all()                                # pas de quantification eleve exclu
+    assert np.count_nonzero(v) > 0
 
 
 @pytest.mark.parametrize("p", [2, 3, 4])

@@ -8,18 +8,20 @@ IMPORTANT : le COVER du jeu de donnees est lui aussi passe par quantification pu
 reconstruction (fabriquer_paire). Sinon le detecteur apprendrait a reperer "la quantification"
 et non "l'insertion".
 
-Pourquoi la plage 16-235 et la reconstruction "stabilisee" ?
+Pourquoi la plage 32-223, le pas maximal et la reconstruction "stabilisee" ?
 Quand on repasse en pixels entiers (arrondi, ecretage a 0/255), la re-quantification peut donner
 quelques coefficients differents. Un seul coefficient non nul qui apparait ou disparait decale TOUTE
-la selection des positions et l'extraction echoue. On evite cela : (1) en limitant la luminance a la
-plage video legale 16-235 (pas d'ecretage), (2) en corrigeant par retro-action les blocs instables,
-(3) en verifiant l'extraction a la generation de chaque frame.
+la selection des positions et l'extraction echoue. On evite cela : (1) en limitant la luminance a
+32-223 (marge contre l'ecretage), (2) en n'utilisant que les coefficients a petit pas de quantification
+(modifier un coefficient de haute frequence, pas eleve, change beaucoup les pixels et provoque l'ecretage),
+(3) en corrigeant par retro-action les blocs instables, (4) en verifiant l'extraction a la generation.
 """
 import numpy as np
 from scipy.fft import dctn, idctn
 
-PLAGE_Y = (16, 235)          # plage de luminance de la video 'legale' (BT.601)
+PLAGE_Y = (32, 223)          # marge de 32 niveaux de chaque cote : evite l'ecretage apres modification
 QF_DEFAUT = 60
+QMAX_DEFAUT = 40             # on n'utilise que les coefficients dont le pas de quantification est <= 40
 
 # Table de quantification de luminance JPEG (annexe K de la norme)
 _TABLE_JPEG = np.array([
@@ -99,7 +101,7 @@ def y_vers_coefficients(y: np.ndarray, qf: int = QF_DEFAUT) -> np.ndarray:
 
 
 def limiter_plage(y: np.ndarray) -> np.ndarray:
-    """Limite la luminance a la plage video legale 16-235 (evite l'ecretage a la reconstruction)."""
+    """Limite la luminance a la plage PLAGE_Y (marge contre l'ecretage a la reconstruction)."""
     return np.clip(y, PLAGE_Y[0], PLAGE_Y[1]).astype(np.uint8)
 
 
@@ -122,22 +124,30 @@ def coefficients_vers_y(coeffs: np.ndarray, qf: int = QF_DEFAUT, essais: int = 6
 
 
 # ---------------------------------------------------------------- lien avec le module d'insertion
-def vecteur_ac(coeffs: np.ndarray) -> np.ndarray:
-    """Vecteur 1D de tous les coefficients avec le DC (indice 0,0 de chaque bloc) mis a ZERO,
-    donc non utilisable pour l'insertion. A donner a inserer_message / extraire_message."""
-    v = coeffs.copy()
-    v[..., 0, 0] = 0
-    return v.reshape(-1)
+def masque_utilisable(qf: int = QF_DEFAUT, qmax: int = QMAX_DEFAUT) -> np.ndarray:
+    """Masque 8x8 des positions utilisables : pas de DC, et pas de quantification <= qmax."""
+    masque = table_quantification(qf) <= qmax
+    masque[0, 0] = False
+    return masque
 
 
-def remettre_dc(vecteur: np.ndarray, coeffs_origine: np.ndarray) -> np.ndarray:
-    """Operation inverse : remet les DC d'origine et redonne la forme (nby, nbx, 8, 8)."""
-    out = vecteur.reshape(coeffs_origine.shape).copy()
-    out[..., 0, 0] = coeffs_origine[..., 0, 0]
-    return out
+def vecteur_ac(coeffs: np.ndarray, qf: int = QF_DEFAUT, qmax: int = QMAX_DEFAUT) -> np.ndarray:
+    """Vecteur 1D de tous les coefficients ou les positions NON utilisables (DC, pas de quantification
+    trop eleve) sont mis a ZERO, donc ignores par l'insertion. A donner a inserer_message / extraire_message."""
+    m = np.broadcast_to(masque_utilisable(qf, qmax), coeffs.shape)
+    return np.where(m, coeffs, 0).reshape(-1)
 
 
-def fabriquer_paire(y: np.ndarray, charge: bytes, cle: int, qf: int = QF_DEFAUT, p: int = 3):
+def remettre_dc(vecteur: np.ndarray, coeffs_origine: np.ndarray, qf: int = QF_DEFAUT,
+                qmax: int = QMAX_DEFAUT) -> np.ndarray:
+    """Operation inverse : replace les valeurs modifiees aux positions utilisables, en gardant
+    les valeurs d'origine ailleurs (DC et hautes frequences). Redonne la forme (nby, nbx, 8, 8)."""
+    m = np.broadcast_to(masque_utilisable(qf, qmax), coeffs_origine.shape)
+    return np.where(m, vecteur.reshape(coeffs_origine.shape), coeffs_origine)
+
+
+def fabriquer_paire(y: np.ndarray, charge: bytes, cle: int, qf: int = QF_DEFAUT, p: int = 3,
+                    qmax: int = QMAX_DEFAUT):
     """Retourne (y_cover, y_stego, infos).
     y_cover : frame limitee a 16-235, quantifiee puis reconstruite SANS message (le vrai cover du jeu).
     y_stego : meme frame avec le message cache dans les AC non nuls.
@@ -145,21 +155,21 @@ def fabriquer_paire(y: np.ndarray, charge: bytes, cle: int, qf: int = QF_DEFAUT,
     Une frame dont infos['extraction_ok'] est faux doit etre ECARTEE du jeu de donnees."""
     from src.stego.embed import inserer_message
     q = y_vers_coefficients(limiter_plage(y), qf)
-    v_stego, modifs = inserer_message(vecteur_ac(q), charge, cle, p)
-    q_stego = remettre_dc(v_stego, q)
+    v_stego, modifs = inserer_message(vecteur_ac(q, qf, qmax), charge, cle, p)
+    q_stego = remettre_dc(v_stego, q, qf, qmax)
     y_cover, instables_c = coefficients_vers_y(q, qf)
     y_stego, instables_s = coefficients_vers_y(q_stego, qf)
-    ok, lu = extraire_depuis_frame(y_stego, cle, qf, p)
-    infos = {"modifications": modifs, "ac_non_nuls": int(np.count_nonzero(vecteur_ac(q))),
+    ok, lu = extraire_depuis_frame(y_stego, cle, qf, p, qmax)
+    infos = {"modifications": modifs, "ac_non_nuls": int(np.count_nonzero(vecteur_ac(q, qf, qmax))),
              "blocs": q.shape[0] * q.shape[1], "blocs_instables": instables_c + instables_s,
              "extraction_ok": bool(ok and lu == charge)}
     return y_cover, y_stego, infos
 
 
-def extraire_depuis_frame(y: np.ndarray, cle: int, qf: int = QF_DEFAUT, p: int = 3):
+def extraire_depuis_frame(y: np.ndarray, cle: int, qf: int = QF_DEFAUT, p: int = 3, qmax: int = QMAX_DEFAUT):
     """Relit une frame Y, recalcule ses coefficients quantifies, puis extrait le message."""
     from src.stego.embed import extraire_message
-    return extraire_message(vecteur_ac(y_vers_coefficients(y, qf)), cle, p)
+    return extraire_message(vecteur_ac(y_vers_coefficients(y, qf), qf, qmax), cle, p)
 
 
 def psnr(a: np.ndarray, b: np.ndarray) -> float:
