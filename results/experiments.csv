@@ -1,1 +1,3 @@
 date,id,phase,modele,donnees,taux_insertion,graine,hyperparametres,accuracy,auc,pe,commentaire
+2026-12-08,A,P3,CNN cartes DCT + syndromes,data\cache\v1,0.1/0.2/0.4/cont,42,epochs=5;crop=24;filtres=48,0.7166,0.8741,0.1773,erreur taux=0.070
+2026-12-08,A,P3,CNN cartes DCT + syndromes,data\cache\v1,0.1/0.2/0.4/cont,42,epochs=40;crop=24;filtres=48,0.7064,0.8696,0.1831,erreur taux=0.079
