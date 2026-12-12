@@ -1,0 +1,6 @@
+modele,taux,auc,pe,exactitude
+A_sans_vecteur,0.1,0.5027,0.4826,0.5
+A_sans_vecteur,0.2,0.5068,0.4709,0.5
+A_sans_vecteur,0.4,0.5018,0.4767,0.5058
+A_sans_vecteur,cont,0.5059,0.4767,0.5
+A_sans_vecteur,tous,0.5043,0.4797,0.5015

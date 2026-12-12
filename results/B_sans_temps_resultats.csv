@@ -1,0 +1,6 @@
+modele,taux,auc,pe,exactitude
+B_sans_temps,0.1,0.6624,0.32,0.62
+B_sans_temps,0.2,0.9248,0.08,0.86
+B_sans_temps,0.4,0.992,0.04,0.86
+B_sans_temps,cont,0.9584,0.08,0.86
+B_sans_temps,tous,0.8844,0.155,0.8

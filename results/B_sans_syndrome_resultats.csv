@@ -1,0 +1,6 @@
+modele,taux,auc,pe,exactitude
+B_sans_syndrome,0.1,0.6976,0.3,0.56
+B_sans_syndrome,0.2,0.9408,0.14,0.8
+B_sans_syndrome,0.4,1.0,0.0,1.0
+B_sans_syndrome,cont,0.9792,0.06,0.92
+B_sans_syndrome,tous,0.9044,0.14,0.82

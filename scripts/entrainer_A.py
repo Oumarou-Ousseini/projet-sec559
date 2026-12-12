@@ -27,25 +27,28 @@ def alpha_de(e, v, idx):
     return e["alpha_cont"][idx] if v == "cont" else ALPHA_VARIANTE[v]
 
 
-def construire_epoque(e, rng, crop, norm, sans_vecteur):
+def construire_epoque(e, rng, crop, norm, sans_vecteur, rep=1):
     """Une epoque : pour chaque frame, un cover et un stego (taux tire au hasard), meme recoupe pour les deux."""
     cartes_c, vec_c = e["cover"]
     n, hb, wb = cartes_c.shape[:3]
-    X = np.empty((2 * n, crop, crop, 64), np.int8)
-    V = np.zeros((2 * n, NB_VECTEUR), np.float32)
-    det = np.zeros(2 * n, np.float32)
-    alpha = np.full(2 * n, -1.0, np.float32)          # -1 = cover : pas de taux a estimer (voir perte_alpha)
-    for i in range(n):
-        y0, x0 = rng.integers(0, hb - crop + 1), rng.integers(0, wb - crop + 1)
-        v = VARIANTES[rng.integers(0, len(VARIANTES))]
-        cartes_s, vec_s = e["stego"][v]
-        X[2 * i] = cartes_c[i, y0:y0 + crop, x0:x0 + crop]
-        X[2 * i + 1] = cartes_s[i, y0:y0 + crop, x0:x0 + crop]
-        if not sans_vecteur:
-            V[2 * i], V[2 * i + 1] = norm(vec_c[i]), norm(vec_s[i])
-        det[2 * i + 1] = 1
-        alpha[2 * i + 1] = alpha_de(e, v, i)
-    ordre = rng.permutation(2 * n)
+    X = np.empty((2 * n * rep, crop, crop, 64), np.int8)
+    V = np.zeros((2 * n * rep, NB_VECTEUR), np.float32)
+    det = np.zeros(2 * n * rep, np.float32)
+    alpha = np.full(2 * n * rep, -1.0, np.float32)    # -1 = cover : pas de taux a estimer (voir perte_alpha)
+    k = 0
+    for _ in range(rep):
+        for i in range(n):
+            y0, x0 = rng.integers(0, hb - crop + 1), rng.integers(0, wb - crop + 1)
+            v = VARIANTES[rng.integers(0, len(VARIANTES))]
+            cartes_s, vec_s = e["stego"][v]
+            X[k] = cartes_c[i, y0:y0 + crop, x0:x0 + crop]
+            X[k + 1] = cartes_s[i, y0:y0 + crop, x0:x0 + crop]
+            if not sans_vecteur:
+                V[k], V[k + 1] = norm(vec_c[i]), norm(vec_s[i])
+            det[k + 1] = 1
+            alpha[k + 1] = alpha_de(e, v, i)
+            k += 2
+    ordre = rng.permutation(2 * n * rep)
     return X[ordre], V[ordre], det[ordre], alpha[ordre]
 
 
@@ -74,14 +77,18 @@ def evaluer(modele, e, norm, sans_vecteur):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dossier", default=os.path.join("data", "cache", "v1"))
-    ap.add_argument("--epochs", type=int, default=30)
+    ap.add_argument("--epochs", type=int, default=40)
+    ap.add_argument("--rep", type=int, default=4, help="tirages (recoupe + taux) par frame et par epoque")
     ap.add_argument("--crop", type=int, default=24, help="taille des recoupes en blocs 8x8 (24 = 192 pixels)")
     ap.add_argument("--filtres", type=int, default=48)
     ap.add_argument("--lot", type=int, default=32)
     ap.add_argument("--graine", type=int, default=42)
-    ap.add_argument("--patience", type=int, default=8)
+    ap.add_argument("--patience", type=int, default=12)
     ap.add_argument("--qf", type=int, default=60)
     ap.add_argument("--sans-vecteur", action="store_true", help="ablation : retire la branche syndromes/histogrammes")
+    ap.add_argument("--sans-indicateurs", action="store_true", help="ablation : entree = valeurs brutes /8 seulement (le reseau seul n'apprend alors rien)")
+    ap.add_argument("--critere", choices=["auc", "composite"], default="composite",
+                    help="selection du meilleur modele : AUC seule, ou AUC moins l'erreur d'estimation du taux")
     ap.add_argument("--nom", default="A")
     a = ap.parse_args()
     tf.keras.utils.set_random_seed(a.graine)
@@ -96,20 +103,21 @@ def main():
     norm = lambda x: np.clip((x - mu) / sd, -5, 5).astype(np.float32)      # ecretage : evite les extrapolations
     print(f"train {len(tr['cover'][0])} frames | val {len(va['cover'][0])} | test {len(te['cover'][0])}")
 
-    modele = construire_A(NB_VECTEUR, a.filtres, avec_vecteur=not a.sans_vecteur)
+    modele = construire_A(NB_VECTEUR, a.filtres, avec_vecteur=not a.sans_vecteur, indicateurs=not a.sans_indicateurs)
     print(f"Reseau : {modele.count_params():,} parametres | vecteur : {'NON (ablation)' if a.sans_vecteur else 'oui'}\n")
     meilleur, attente, hist = -1.0, 0, []
     poids = os.path.join("models", f"{a.nom}.weights.h5")
     t0 = time.time()
     for ep in range(1, a.epochs + 1):
-        X, V, det, al = construire_epoque(tr, rng, a.crop, norm, a.sans_vecteur)
+        X, V, det, al = construire_epoque(tr, rng, a.crop, norm, a.sans_vecteur, a.rep)
         h = modele.fit({"cartes": X, "vecteur": V}, {"detection": det, "alpha": al}, batch_size=a.lot,
                        epochs=1, shuffle=True, verbose=0)
         r, *_ = evaluer(modele, va, norm, a.sans_vecteur)
         hist.append((ep, h.history["loss"][0], r["tous"]["auc"], r["tous"]["pe"], r["mae_alpha_cont"]))
         marque = ""
-        if r["tous"]["auc"] > meilleur:
-            meilleur, attente, marque = r["tous"]["auc"], 0, "  <- meilleur"
+        crit = r["tous"]["auc"] - (r["mae_alpha_cont"] if a.critere == "composite" else 0.0)
+        if crit > meilleur:
+            meilleur, attente, marque = crit, 0, "  <- meilleur"
             modele.save_weights(poids)
         else:
             attente += 1
@@ -147,8 +155,8 @@ def main():
         w.writerow(["modele", "taux", "auc", "pe", "exactitude"])
         w.writerows(lignes)
     with open(os.path.join("results", "experiments.csv"), "a", newline="") as f:
-        csv.writer(f).writerow([datetime.date.today().isoformat(), a.nom, "P3", "CNN cartes DCT" + (" sans vecteur" if a.sans_vecteur else " + syndromes"),
-                                a.dossier, "0.1/0.2/0.4/cont", a.graine, f"epochs={a.epochs};crop={a.crop};filtres={a.filtres}",
+        csv.writer(f).writerow([datetime.date.today().isoformat(), a.nom, "P3", "CNN cartes DCT" + (" sans indicateurs" if a.sans_indicateurs else " + indicateurs") + (" sans vecteur" if a.sans_vecteur else " + syndromes"),
+                                a.dossier, "0.1/0.2/0.4/cont", a.graine, f"epochs={a.epochs};crop={a.crop};filtres={a.filtres};indic={not a.sans_indicateurs};rep={a.rep}",
                                 round(lignes[-1][4], 4), round(lignes[-1][2], 4), round(lignes[-1][3], 4),
                                 f"erreur taux={r_te['mae_alpha_cont']:.3f}"])
 

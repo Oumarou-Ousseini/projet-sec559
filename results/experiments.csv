@@ -1,3 +1,13 @@
 date,id,phase,modele,donnees,taux_insertion,graine,hyperparametres,accuracy,auc,pe,commentaire
 2026-12-08,A,P3,CNN cartes DCT + syndromes,data\cache\v1,0.1/0.2/0.4/cont,42,epochs=5;crop=24;filtres=48,0.7166,0.8741,0.1773,erreur taux=0.070
 2026-12-08,A,P3,CNN cartes DCT + syndromes,data\cache\v1,0.1/0.2/0.4/cont,42,epochs=40;crop=24;filtres=48,0.7064,0.8696,0.1831,erreur taux=0.079
+2026-12-08,A,P3,CNN cartes DCT + syndromes,data\cache\v1,0.1/0.2/0.4/cont,42,epochs=5;crop=24;filtres=48,0.7166,0.8741,0.1773,erreur taux=0.070
+2026-12-08,A,P3,CNN cartes DCT + syndromes,data\cache\v1,0.1/0.2/0.4/cont,42,epochs=40;crop=24;filtres=48,0.7064,0.8696,0.1831,erreur taux=0.079
+2026-12-11,A,P3,CNN cartes DCT + syndromes,data\cache\v1,0.1/0.2/0.4/cont,42,epochs=40;crop=24;filtres=48;indic=False;rep=4,0.8576,0.9384,0.1206,erreur taux=0.039
+2026-12-11,A_sans_vecteur,P3,CNN cartes DCT sans vecteur,data\cache\v1,0.1/0.2/0.4/cont,42,epochs=40;crop=24;filtres=48;indic=False;rep=4,0.5015,0.5043,0.4797,erreur taux=0.115
+2026-12-11,A_v2,P3,CNN cartes DCT + syndromes,data\cache\v2,0.1/0.2/0.4/cont,42,epochs=40;crop=24;filtres=48;indic=False;rep=2,0.6956,0.92,0.1394,erreur taux=0.062
+2026-12-12,A,P3,CNN cartes DCT + indicateurs + syndromes,data\cache\v1,0.1/0.2/0.4/cont,42,epochs=40;crop=24;filtres=48;indic=True;rep=4,0.7951,0.9371,0.1206,erreur taux=0.113
+2026-12-12,A_seul,P3,CNN cartes DCT + indicateurs sans vecteur,data\cache\v1,0.1/0.2/0.4/cont,42,epochs=40;crop=24;filtres=48;indic=True;rep=4,0.8997,0.9515,0.0945,erreur taux=0.035
+2026-12-12,B,P4,ondelettes + GRU,data\cache\v1W,0.1/0.2/0.4/cont,42,T=6;epochs=60;rep=4,0.865,0.9172,0.115,erreur taux=0.050
+2026-12-12,B_sans_temps,P4,ondelettes + moyenne,data\cache\v1W,0.1/0.2/0.4/cont,42,T=6;epochs=60;rep=4,0.8,0.8844,0.155,erreur taux=0.061
+2026-12-12,B_sans_syndrome,P4,ondelettes + GRU sans syndromes,data\cache\v1W,0.1/0.2/0.4/cont,42,T=6;epochs=60;rep=4,0.82,0.9044,0.14,erreur taux=0.052

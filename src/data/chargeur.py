@@ -49,3 +49,43 @@ def charger_entrees(dossier: str, split: str, qf: int = 60):
         sauv[f"cartes_{v}"], sauv[f"vec_{v}"] = sortie["stego"][v]
     np.savez_compressed(chemin, alpha_cont=px["alpha_cont"], sequence=px["sequence"], **sauv)
     return sortie
+
+
+# ------------------------------------------------------------------ algorithme B (ondelettes + temps)
+def charger_entrees_B(dossier: str, split: str, n_jobs: int = -1):
+    """Caracteristiques en ondelettes de chaque frame (cover et variantes), avec cache disque."""
+    from joblib import Parallel, delayed
+
+    from src.features.ondelettes import preparer_ondelettes
+    chemin = os.path.join(dossier, f"entreesB2_{split}.npz")
+    if os.path.exists(chemin):
+        z = np.load(chemin, allow_pickle=True)
+        return {"cover": z["cover"], "stego": {v: z[f"s_{v}"] for v in VARIANTES},
+                "alpha_cont": z["alpha_cont"], "sequence": z["sequence"]}
+    px = charger_pixels(dossier, split)
+
+    def calcul(frames):
+        morceaux = [frames[i:i + 8] for i in range(0, len(frames), 8)]
+        return np.concatenate(Parallel(n_jobs=n_jobs)(delayed(preparer_ondelettes)(m) for m in morceaux))
+
+    sortie = {"cover": calcul(px["cover"]), "stego": {v: calcul(px["stego"][v]) for v in VARIANTES},
+              "alpha_cont": px["alpha_cont"], "sequence": px["sequence"]}
+    np.savez_compressed(chemin, cover=sortie["cover"], alpha_cont=px["alpha_cont"], sequence=px["sequence"],
+                        **{f"s_{v}": sortie["stego"][v] for v in VARIANTES})
+    return sortie
+
+
+def fenetres(e, T: int, pas: int = 1):
+    """Fenetres de T frames CONSECUTIVES d'une meme sequence. Retourne un dict :
+    cover (W,T,nf), stego[variante] (W,T,nf), alpha[variante] (W,) = taux moyen de la fenetre, sequence (W,)."""
+    seq = e["sequence"]
+    debuts = []
+    for nom in dict.fromkeys(seq):                       # ordre d'apparition
+        idx = np.flatnonzero(seq == nom)
+        debuts += [idx[0] + k for k in range(0, len(idx) - T + 1, pas)]
+    debuts = np.array(debuts)
+    prend = lambda M: np.stack([M[d:d + T] for d in debuts])
+    alpha = {v: (np.array([e["alpha_cont"][d:d + T].mean() for d in debuts]) if v == "cont"
+                 else np.full(len(debuts), float(v))) for v in VARIANTES}
+    return {"cover": prend(e["cover"]), "stego": {v: prend(e["stego"][v]) for v in VARIANTES},
+            "alpha": alpha, "sequence": seq[debuts]}
