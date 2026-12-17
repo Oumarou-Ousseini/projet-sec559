@@ -11,3 +11,15 @@ date,id,phase,modele,donnees,taux_insertion,graine,hyperparametres,accuracy,auc,
 2026-12-12,B,P4,ondelettes + GRU,data\cache\v1W,0.1/0.2/0.4/cont,42,T=6;epochs=60;rep=4,0.865,0.9172,0.115,erreur taux=0.050
 2026-12-12,B_sans_temps,P4,ondelettes + moyenne,data\cache\v1W,0.1/0.2/0.4/cont,42,T=6;epochs=60;rep=4,0.8,0.8844,0.155,erreur taux=0.061
 2026-12-12,B_sans_syndrome,P4,ondelettes + GRU sans syndromes,data\cache\v1W,0.1/0.2/0.4/cont,42,T=6;epochs=60;rep=4,0.82,0.9044,0.14,erreur taux=0.052
+2026-12-12,A_seul,P3,CNN cartes DCT + indicateurs sans vecteur,data\cache\v1,0.1/0.2/0.4/cont,42,epochs=40;crop=24;filtres=48;indic=True;rep=4,0.8997,0.9515,0.0945,erreur taux=0.035
+2026-12-12,A_seul,P3,CNN cartes DCT + indicateurs sans vecteur,data\cache\v1,0.1/0.2/0.4/cont,42,epochs=40;crop=24;filtres=48;indic=True;rep=4,0.8997,0.9515,0.0945,erreur taux=0.035
+2026-12-12,A_seul,P3,CNN cartes DCT + indicateurs sans vecteur,data\cache\v1,0.1/0.2/0.4/cont,42,epochs=40;crop=24;filtres=48;indic=True;rep=4,0.8997,0.9515,0.0945,erreur taux=0.035
+2026-12-12,A_seul,P3,CNN cartes DCT + indicateurs sans vecteur,data\cache\v1,0.1/0.2/0.4/cont,42,epochs=40;crop=24;filtres=48;indic=True;rep=4,0.8997,0.9515,0.0945,erreur taux=0.035
+2026-12-12,A_seul_s1,P3,CNN cartes DCT + indicateurs sans vecteur,data\cache\v1,0.1/0.2/0.4/cont,1,epochs=40;crop=24;filtres=48;indic=True;rep=4,0.8372,0.9321,0.1119,erreur taux=0.044
+2026-12-12,A_seul_s2,P3,CNN cartes DCT + indicateurs sans vecteur,data\cache\v1,0.1/0.2/0.4/cont,2,epochs=40;crop=24;filtres=48;indic=True;rep=4,0.8605,0.9453,0.1032,erreur taux=0.032
+2026-12-12,A_seul_s3,P3,CNN cartes DCT + indicateurs sans vecteur,data\cache\v1,0.1/0.2/0.4/cont,3,epochs=40;crop=24;filtres=48;indic=True;rep=4,0.8619,0.9434,0.1003,erreur taux=0.033
+2026-12-12,B_s1,P4,ondelettes + GRU,data\cache\v1W,0.1/0.2/0.4/cont,1,T=6;epochs=60;rep=4,0.795,0.9208,0.105,erreur taux=0.048
+2026-12-12,B_s2,P4,ondelettes + GRU,data\cache\v1W,0.1/0.2/0.4/cont,2,T=6;epochs=60;rep=4,0.785,0.9096,0.14,erreur taux=0.041
+2026-12-12,B_s3,P4,ondelettes + GRU,data\cache\v1W,0.1/0.2/0.4/cont,3,T=6;epochs=60;rep=4,0.695,0.9548,0.105,erreur taux=0.047
+2026-12-12,B_s4,P4,ondelettes + GRU,data\cache\v1W,0.1/0.2/0.4/cont,4,T=6;epochs=60;rep=4,0.805,0.926,0.08,erreur taux=0.039
+2026-12-12,B_s5,P4,ondelettes + GRU,data\cache\v1W,0.1/0.2/0.4/cont,5,T=6;epochs=60;rep=4,0.755,0.9072,0.16,erreur taux=0.052

@@ -147,7 +147,7 @@ def remettre_dc(vecteur: np.ndarray, coeffs_origine: np.ndarray, qf: int = QF_DE
 
 
 def fabriquer_paire(y: np.ndarray, charge: bytes, cle: int, qf: int = QF_DEFAUT, p: int = 3,
-                    qmax: int = QMAX_DEFAUT):
+                    qmax: int = QMAX_DEFAUT, portable: bool = False):
     """Retourne (y_cover, y_stego, infos).
     y_cover : frame limitee a 16-235, quantifiee puis reconstruite SANS message (le vrai cover du jeu).
     y_stego : meme frame avec le message cache dans les AC non nuls.
@@ -155,21 +155,22 @@ def fabriquer_paire(y: np.ndarray, charge: bytes, cle: int, qf: int = QF_DEFAUT,
     Une frame dont infos['extraction_ok'] est faux doit etre ECARTEE du jeu de donnees."""
     from src.stego.embed import inserer_message
     q = y_vers_coefficients(limiter_plage(y), qf)
-    v_stego, modifs = inserer_message(vecteur_ac(q, qf, qmax), charge, cle, p)
+    v_stego, modifs = inserer_message(vecteur_ac(q, qf, qmax), charge, cle, p, portable)
     q_stego = remettre_dc(v_stego, q, qf, qmax)
     y_cover, instables_c = coefficients_vers_y(q, qf)
     y_stego, instables_s = coefficients_vers_y(q_stego, qf)
-    ok, lu = extraire_depuis_frame(y_stego, cle, qf, p, qmax)
+    ok, lu = extraire_depuis_frame(y_stego, cle, qf, p, qmax, portable)
     infos = {"modifications": modifs, "ac_non_nuls": int(np.count_nonzero(vecteur_ac(q, qf, qmax))),
              "blocs": q.shape[0] * q.shape[1], "blocs_instables": instables_c + instables_s,
              "extraction_ok": bool(ok and lu == charge)}
     return y_cover, y_stego, infos
 
 
-def extraire_depuis_frame(y: np.ndarray, cle: int, qf: int = QF_DEFAUT, p: int = 3, qmax: int = QMAX_DEFAUT):
+def extraire_depuis_frame(y: np.ndarray, cle: int, qf: int = QF_DEFAUT, p: int = 3, qmax: int = QMAX_DEFAUT,
+                          portable: bool = False):
     """Relit une frame Y, recalcule ses coefficients quantifies, puis extrait le message."""
     from src.stego.embed import extraire_message
-    return extraire_message(vecteur_ac(y_vers_coefficients(y, qf), qf, qmax), cle, p)
+    return extraire_message(vecteur_ac(y_vers_coefficients(y, qf), qf, qmax), cle, p, portable)
 
 
 def psnr(a: np.ndarray, b: np.ndarray) -> float:

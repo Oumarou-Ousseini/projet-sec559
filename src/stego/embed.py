@@ -15,9 +15,28 @@ from .message import (TAILLE_ENTETE_BITS, analyser_message, construire_message,
                       lire_entete, longueur_totale_bits)
 
 
-def _positions_melangees(coeffs: np.ndarray, cle: int):
+_M64 = (1 << 64) - 1
+
+
+def permutation_portable(n: int, cle: int) -> np.ndarray:
+    """Melange de Fisher-Yates avec un generateur SplitMix64 : IDENTIQUE en Python et en Java/Kotlin
+    (utilise par l'application Android ; le generateur de NumPy est difficile a reproduire ailleurs)."""
+    etat = cle & _M64
+    a = list(range(n))
+    for i in range(n - 1, 0, -1):
+        etat = (etat + 0x9E3779B97F4A7C15) & _M64
+        z = etat
+        z = ((z ^ (z >> 30)) * 0xBF58476D1CE4E5B9) & _M64
+        z = ((z ^ (z >> 27)) * 0x94D049BB133111EB) & _M64
+        z ^= z >> 31
+        j = z % (i + 1)
+        a[i], a[j] = a[j], a[i]
+    return np.array(a, dtype=np.int64)
+
+
+def _positions_melangees(coeffs: np.ndarray, cle: int, portable: bool = False):
     utiles = np.flatnonzero(coeffs != 0)
-    ordre = np.random.default_rng(cle).permutation(len(utiles))
+    ordre = permutation_portable(len(utiles), cle) if portable else np.random.default_rng(cle).permutation(len(utiles))
     return utiles, ordre
 
 
@@ -27,13 +46,13 @@ def capacite_bits(coeffs: np.ndarray, p: int = 3) -> int:
     return (int(np.count_nonzero(coeffs)) // n) * p
 
 
-def inserer_message(coeffs: np.ndarray, charge: bytes, cle: int, p: int = 3):
+def inserer_message(coeffs: np.ndarray, charge: bytes, cle: int, p: int = 3, portable: bool = False):
     """Retourne (coeffs_stego, nombre_de_coefficients_modifies)."""
     coeffs = np.array(coeffs, dtype=np.int64, copy=True)
     bits = construire_message(charge)
     n = 2 ** p - 1
     n_groupes = -(-len(bits) // p)
-    utiles, ordre = _positions_melangees(coeffs, cle)
+    utiles, ordre = _positions_melangees(coeffs, cle, portable)
     if n_groupes * n > len(utiles):
         raise ValueError(f"capacite insuffisante : {capacite_bits(coeffs, p)} bits disponibles, "
                          f"{len(bits)} necessaires")
@@ -57,11 +76,11 @@ def inserer_message(coeffs: np.ndarray, charge: bytes, cle: int, p: int = 3):
     return coeffs, modifs
 
 
-def extraire_message(coeffs: np.ndarray, cle: int, p: int = 3):
+def extraire_message(coeffs: np.ndarray, cle: int, p: int = 3, portable: bool = False):
     """Retourne (ok, charge). ok = False si la cle est fausse ou si le message est absent/corrompu."""
     coeffs = np.asarray(coeffs, dtype=np.int64)
     n = 2 ** p - 1
-    utiles, ordre = _positions_melangees(coeffs, cle)
+    utiles, ordre = _positions_melangees(coeffs, cle, portable)
 
     def lire(nb_groupes):
         if nb_groupes * n > len(utiles):

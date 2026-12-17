@@ -1,0 +1,63 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1797109680.434630   16412 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1797109684.999371   16412 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1797109688.679733   16412 cpu_feature_guard.cc:227] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: SSE3 SSE4.1 SSE4.2 AVX AVX2 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+Chargement et preparation des entrees (mise en cache au premier lancement)...
+train 239 frames | val 60 | test 86
+Reseau : 188,786 parametres | vecteur : NON (ablation)
+
+epoque   1 | perte 3.4210 | validation : AUC 0.524  P_E 0.431  erreur taux 0.105 | 18s  <- meilleur
+epoque   2 | perte 2.4630 | validation : AUC 0.726  P_E 0.283  erreur taux 0.130 | 30s  <- meilleur
+epoque   3 | perte 1.9426 | validation : AUC 0.720  P_E 0.296  erreur taux 0.094 | 41s  <- meilleur
+epoque   4 | perte 1.8034 | validation : AUC 0.813  P_E 0.206  erreur taux 0.102 | 53s  <- meilleur
+epoque   5 | perte 1.5789 | validation : AUC 0.825  P_E 0.194  erreur taux 0.086 | 64s  <- meilleur
+epoque   6 | perte 1.3497 | validation : AUC 0.817  P_E 0.192  erreur taux 0.064 | 76s  <- meilleur
+epoque   7 | perte 1.2646 | validation : AUC 0.811  P_E 0.200  erreur taux 0.125 | 87s
+epoque   8 | perte 1.2005 | validation : AUC 0.875  P_E 0.156  erreur taux 0.064 | 99s  <- meilleur
+epoque   9 | perte 1.1372 | validation : AUC 0.906  P_E 0.123  erreur taux 0.098 | 112s
+epoque  10 | perte 1.0959 | validation : AUC 0.839  P_E 0.183  erreur taux 0.060 | 124s
+epoque  11 | perte 1.1256 | validation : AUC 0.818  P_E 0.190  erreur taux 0.110 | 136s
+epoque  12 | perte 1.0363 | validation : AUC 0.850  P_E 0.175  erreur taux 0.065 | 147s
+epoque  13 | perte 1.0485 | validation : AUC 0.891  P_E 0.129  erreur taux 0.051 | 159s  <- meilleur
+epoque  14 | perte 0.9723 | validation : AUC 0.829  P_E 0.185  erreur taux 0.085 | 170s
+epoque  15 | perte 0.9163 | validation : AUC 0.846  P_E 0.173  erreur taux 0.062 | 183s
+epoque  16 | perte 0.9273 | validation : AUC 0.864  P_E 0.156  erreur taux 0.053 | 195s
+epoque  17 | perte 0.8959 | validation : AUC 0.853  P_E 0.171  erreur taux 0.059 | 207s
+epoque  18 | perte 0.8947 | validation : AUC 0.854  P_E 0.175  erreur taux 0.055 | 220s
+epoque  19 | perte 0.8655 | validation : AUC 0.904  P_E 0.119  erreur taux 0.053 | 232s  <- meilleur
+epoque  20 | perte 0.8702 | validation : AUC 0.868  P_E 0.154  erreur taux 0.058 | 243s
+epoque  21 | perte 0.8446 | validation : AUC 0.910  P_E 0.112  erreur taux 0.044 | 255s  <- meilleur
+epoque  22 | perte 0.7717 | validation : AUC 0.889  P_E 0.154  erreur taux 0.068 | 266s
+epoque  23 | perte 0.8070 | validation : AUC 0.936  P_E 0.100  erreur taux 0.047 | 278s  <- meilleur
+epoque  24 | perte 0.7986 | validation : AUC 0.941  P_E 0.092  erreur taux 0.038 | 291s  <- meilleur
+epoque  25 | perte 0.7803 | validation : AUC 0.957  P_E 0.077  erreur taux 0.029 | 304s  <- meilleur
+epoque  26 | perte 0.7577 | validation : AUC 0.875  P_E 0.165  erreur taux 0.054 | 317s
+epoque  27 | perte 0.7345 | validation : AUC 0.899  P_E 0.123  erreur taux 0.085 | 329s
+epoque  28 | perte 0.7258 | validation : AUC 0.939  P_E 0.098  erreur taux 0.057 | 341s
+epoque  29 | perte 0.6908 | validation : AUC 0.939  P_E 0.098  erreur taux 0.051 | 353s
+epoque  30 | perte 0.6632 | validation : AUC 0.914  P_E 0.100  erreur taux 0.050 | 366s
+epoque  31 | perte 0.6727 | validation : AUC 0.894  P_E 0.133  erreur taux 0.055 | 378s
+epoque  32 | perte 0.6757 | validation : AUC 0.870  P_E 0.156  erreur taux 0.079 | 390s
+epoque  33 | perte 0.6825 | validation : AUC 0.925  P_E 0.110  erreur taux 0.040 | 402s
+epoque  34 | perte 0.6409 | validation : AUC 0.897  P_E 0.127  erreur taux 0.057 | 414s
+epoque  35 | perte 0.6437 | validation : AUC 0.865  P_E 0.160  erreur taux 0.074 | 427s
+epoque  36 | perte 0.5962 | validation : AUC 0.891  P_E 0.127  erreur taux 0.044 | 440s
+epoque  37 | perte 0.5923 | validation : AUC 0.969  P_E 0.065  erreur taux 0.032 | 451s  <- meilleur
+epoque  38 | perte 0.6006 | validation : AUC 0.927  P_E 0.096  erreur taux 0.055 | 464s
+epoque  39 | perte 0.6231 | validation : AUC 0.946  P_E 0.083  erreur taux 0.040 | 475s
+epoque  40 | perte 0.6794 | validation : AUC 0.914  P_E 0.102  erreur taux 0.044 | 487s
+
+=== RESULTATS SUR LE TEST (seuil choisi sur la validation : 0.910)
+taux   |   AUC   |   P_E   | exactitude
+0.1    | 0.859   | 0.221   | 0.709
+0.2    | 0.996   | 0.017   | 0.977
+0.4    | 1.000   | 0.000   | 1.000
+cont   | 0.951   | 0.081   | 0.913
+tous   | 0.951   | 0.094   | 0.900
+
+Estimation du taux d'insertion (stego a taux continu) : erreur absolue moyenne 0.035 bpnzAC
+erreur relative moyenne : 23 %
+
+Figures : results/A_seul_figures.png | modele : models/A_seul.keras

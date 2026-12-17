@@ -1,0 +1,53 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1797110184.082121    7928 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1797110188.625078    7928 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1797110195.209270    7928 cpu_feature_guard.cc:227] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: SSE3 SSE4.1 SSE4.2 AVX AVX2 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+Chargement et preparation des entrees (mise en cache au premier lancement)...
+train 239 frames | val 60 | test 86
+Reseau : 188,786 parametres | vecteur : NON (ablation)
+
+epoque   1 | perte 2.8483 | validation : AUC 0.499  P_E 0.456  erreur taux 0.141 | 21s  <- meilleur
+epoque   2 | perte 2.0378 | validation : AUC 0.862  P_E 0.227  erreur taux 0.081 | 33s  <- meilleur
+epoque   3 | perte 1.7368 | validation : AUC 0.982  P_E 0.044  erreur taux 0.058 | 46s  <- meilleur
+epoque   4 | perte 1.6296 | validation : AUC 0.901  P_E 0.115  erreur taux 0.040 | 59s
+epoque   5 | perte 1.4186 | validation : AUC 0.825  P_E 0.185  erreur taux 0.113 | 72s
+epoque   6 | perte 1.3878 | validation : AUC 0.884  P_E 0.140  erreur taux 0.060 | 85s
+epoque   7 | perte 1.1958 | validation : AUC 0.893  P_E 0.142  erreur taux 0.057 | 96s
+epoque   8 | perte 1.1079 | validation : AUC 0.947  P_E 0.081  erreur taux 0.104 | 108s
+epoque   9 | perte 1.0289 | validation : AUC 0.988  P_E 0.035  erreur taux 0.060 | 120s  <- meilleur
+epoque  10 | perte 1.0450 | validation : AUC 0.920  P_E 0.102  erreur taux 0.061 | 131s
+epoque  11 | perte 1.0453 | validation : AUC 0.973  P_E 0.065  erreur taux 0.031 | 144s  <- meilleur
+epoque  12 | perte 0.9393 | validation : AUC 0.949  P_E 0.083  erreur taux 0.076 | 156s
+epoque  13 | perte 0.9697 | validation : AUC 0.931  P_E 0.096  erreur taux 0.090 | 169s
+epoque  14 | perte 0.9052 | validation : AUC 0.883  P_E 0.142  erreur taux 0.069 | 181s
+epoque  15 | perte 0.8340 | validation : AUC 0.920  P_E 0.100  erreur taux 0.043 | 193s
+epoque  16 | perte 0.8426 | validation : AUC 0.906  P_E 0.119  erreur taux 0.049 | 206s
+epoque  17 | perte 0.8041 | validation : AUC 0.986  P_E 0.044  erreur taux 0.036 | 218s  <- meilleur
+epoque  18 | perte 0.8154 | validation : AUC 0.914  P_E 0.104  erreur taux 0.057 | 230s
+epoque  19 | perte 0.7698 | validation : AUC 0.936  P_E 0.079  erreur taux 0.054 | 242s
+epoque  20 | perte 0.7820 | validation : AUC 0.935  P_E 0.085  erreur taux 0.042 | 253s
+epoque  21 | perte 0.7142 | validation : AUC 0.940  P_E 0.077  erreur taux 0.048 | 264s
+epoque  22 | perte 0.8075 | validation : AUC 0.981  P_E 0.071  erreur taux 0.046 | 276s
+epoque  23 | perte 0.8203 | validation : AUC 0.934  P_E 0.087  erreur taux 0.038 | 287s
+epoque  24 | perte 0.7098 | validation : AUC 0.917  P_E 0.104  erreur taux 0.049 | 298s
+epoque  25 | perte 0.6693 | validation : AUC 0.916  P_E 0.094  erreur taux 0.046 | 310s
+epoque  26 | perte 0.6900 | validation : AUC 0.906  P_E 0.112  erreur taux 0.071 | 321s
+epoque  27 | perte 0.6668 | validation : AUC 0.916  P_E 0.098  erreur taux 0.062 | 333s
+epoque  28 | perte 0.6970 | validation : AUC 0.942  P_E 0.092  erreur taux 0.046 | 345s
+epoque  29 | perte 0.7113 | validation : AUC 0.877  P_E 0.138  erreur taux 0.148 | 357s
+arret anticipe (pas d'amelioration sur la validation)
+
+=== RESULTATS SUR LE TEST (seuil choisi sur la validation : 0.433)
+taux   |   AUC   |   P_E   | exactitude
+0.1    | 0.791   | 0.285   | 0.703
+0.2    | 0.993   | 0.035   | 0.901
+0.4    | 1.000   | 0.000   | 0.907
+cont   | 0.944   | 0.105   | 0.837
+tous   | 0.932   | 0.112   | 0.837
+
+Estimation du taux d'insertion (stego a taux continu) : erreur absolue moyenne 0.044 bpnzAC
+erreur relative moyenne : 19 %
+
+Figures : results/A_seul_s1_figures.png | modele : models/A_seul_s1.keras

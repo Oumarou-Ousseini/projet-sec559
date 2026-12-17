@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Steganalyse video - SEC 559"
+        android:textSize="20sp"
+        android:textStyle="bold" />
+
+    <Button
+        android:id="@+id/btnChoisir"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Choisir une video" />
+
+    <EditText
+        android:id="@+id/champCle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Cle (nombre entier) pour extraire le message"
+        android:inputType="number" />
+
+    <Button
+        android:id="@+id/btnAnalyser"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:enabled="false"
+        android:text="Analyser" />
+
+    <ProgressBar
+        android:id="@+id/progression"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:indeterminate="true"
+        android:visibility="gone" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <TextView
+            android:id="@+id/sortie"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="8dp"
+            android:text="Choisissez une video (HEVC ou VP9 sans perte) puis lancez l'analyse."
+            android:textIsSelectable="true"
+            android:typeface="monospace" />
+    </ScrollView>
+</LinearLayout>

@@ -61,3 +61,14 @@ def test_capacite_insuffisante():
     with pytest.raises(ValueError):
         inserer_message(petit, b"y" * 500, cle=1)
     assert capacite_bits(petit, 3) > 0
+
+
+def test_mode_portable_aller_retour_et_permutation_valide():
+    from src.stego.embed import permutation_portable
+    perm = permutation_portable(500, 2026)
+    assert sorted(perm.tolist()) == list(range(500))
+    assert (permutation_portable(500, 2026) == perm).all() and (permutation_portable(500, 2027) != perm).any()
+    c = faux_coefficients()
+    stego, _ = inserer_message(c, "portable".encode(), cle=7, p=4, portable=True)
+    assert extraire_message(stego, 7, 4, portable=True) == (True, "portable".encode())
+    assert not extraire_message(stego, 7, 4, portable=False)[0]            # l'autre melange ne retrouve rien

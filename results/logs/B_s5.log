@@ -1,0 +1,45 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1797111803.396132   22400 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1797111808.433016   22400 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1797111812.983210   22400 cpu_feature_guard.cc:227] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: SSE3 SSE4.1 SSE4.2 AVX AVX2 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+Chargement des caracteristiques en ondelettes (calcul au premier lancement, puis cache)...
+fenetres de 6 frames : train 194 | val 18 | test 25
+
+Reference (regression logistique, UNE frame a la fois) - AUC test : 0.1: 0.678  0.2: 0.902  0.4: 0.993  
+
+Reseau B : 16,578 parametres | temps : GRU | syndromes : oui
+
+epoque   1 | perte 1.8008 | validation : AUC 0.672  P_E 0.215  erreur taux 0.035 | 7s  <- meilleur
+epoque   2 | perte 1.4812 | validation : AUC 0.871  P_E 0.153  erreur taux 0.027 | 9s  <- meilleur
+epoque   3 | perte 1.3390 | validation : AUC 0.940  P_E 0.090  erreur taux 0.038 | 11s  <- meilleur
+epoque   4 | perte 1.2533 | validation : AUC 0.954  P_E 0.104  erreur taux 0.040 | 12s  <- meilleur
+epoque   5 | perte 1.1463 | validation : AUC 0.920  P_E 0.132  erreur taux 0.058 | 14s
+epoque   6 | perte 0.9976 | validation : AUC 0.916  P_E 0.132  erreur taux 0.053 | 15s
+epoque   7 | perte 0.8940 | validation : AUC 0.926  P_E 0.111  erreur taux 0.056 | 16s
+epoque   8 | perte 0.7396 | validation : AUC 0.921  P_E 0.125  erreur taux 0.059 | 18s
+epoque   9 | perte 0.6280 | validation : AUC 0.927  P_E 0.104  erreur taux 0.059 | 19s
+epoque  10 | perte 0.5749 | validation : AUC 0.943  P_E 0.097  erreur taux 0.052 | 21s
+epoque  11 | perte 0.5131 | validation : AUC 0.928  P_E 0.104  erreur taux 0.059 | 22s
+epoque  12 | perte 0.5054 | validation : AUC 0.928  P_E 0.104  erreur taux 0.040 | 24s
+epoque  13 | perte 0.4329 | validation : AUC 0.927  P_E 0.111  erreur taux 0.058 | 25s
+epoque  14 | perte 0.3733 | validation : AUC 0.931  P_E 0.090  erreur taux 0.053 | 27s
+epoque  15 | perte 0.3439 | validation : AUC 0.927  P_E 0.111  erreur taux 0.053 | 28s
+epoque  16 | perte 0.3579 | validation : AUC 0.924  P_E 0.125  erreur taux 0.059 | 29s
+epoque  17 | perte 0.3740 | validation : AUC 0.912  P_E 0.146  erreur taux 0.060 | 31s
+epoque  18 | perte 0.3478 | validation : AUC 0.916  P_E 0.132  erreur taux 0.062 | 32s
+epoque  19 | perte 0.3065 | validation : AUC 0.927  P_E 0.104  erreur taux 0.044 | 34s
+arret anticipe (pas d'amelioration sur la validation)
+
+=== RESULTATS B SUR LE TEST, fenetres de 6 frames (seuil choisi sur la validation : 0.457)
+taux   |   AUC   |   P_E   | exactitude
+0.1    | 0.766   | 0.280   | 0.680
+0.2    | 0.909   | 0.140   | 0.760
+0.4    | 0.997   | 0.020   | 0.800
+cont   | 0.957   | 0.080   | 0.780
+tous   | 0.907   | 0.160   | 0.755
+
+Estimation du taux d'insertion (stego a taux continu) : erreur absolue moyenne 0.052 bpnzAC
+
+Figures : results/B_s5_figures.png | modele : models/B_s5.keras

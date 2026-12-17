@@ -10,7 +10,10 @@ import numpy as np
 import tensorflow as tf
 
 import src.models.modele_A  # noqa: F401
-from src.data.chargeur import charger_entrees
+import json
+
+from src.data.chargeur import VARIANTES, charger_entrees
+from src.evaluation import meilleur_seuil
 
 
 def main():
@@ -53,6 +56,15 @@ def main():
         sortie = np.array(sortie)
         print(f"  {etiquette}: {taille:.2f} Mo | ecart detection {np.abs(sortie[:, 0] - ref[:, 0]).max():.2e} | ecart taux {np.abs(sortie[:, 1] - ref[:, 1]).max():.2e}")
     np.savez(os.path.join("models", f"{a.nom}_vecteurs_test.npz"), entrees=X, sortie=ref)
+    # seuil de decision choisi sur la VALIDATION (exactitude equilibree), enregistre pour l'application
+    ev = charger_entrees(a.dossier, "val")
+    sc_c = dep.predict(ev["cover"][0].astype(np.float32), batch_size=8, verbose=0)[:, 0]
+    sc_s = np.concatenate([dep.predict(ev["stego"][v][0].astype(np.float32), batch_size=8, verbose=0)[:, 0] for v in VARIANTES])
+    seuil = meilleur_seuil(np.r_[np.zeros(len(sc_c)), np.ones(len(sc_s))], np.r_[sc_c, sc_s])
+    config = {"modele": f"{a.nom}_float32.tflite", "seuil_detection": round(seuil, 4), "qf": 60,
+              "blocs_h": H, "blocs_w": W, "sortie": "[detection, taux]"}
+    json.dump(config, open(os.path.join("models", "app_config.json"), "w"), indent=2)
+    print("Configuration de l'application : models/app_config.json", config)
     print(f"\nVecteurs de test pour l'application Android : models/{a.nom}_vecteurs_test.npz")
 
 

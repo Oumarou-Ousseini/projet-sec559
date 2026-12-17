@@ -1,0 +1,6 @@
+Dans app/build.gradle.kts, section dependencies { ... }, ajoutez UNE ligne :
+
+    implementation("com.google.ai.edge.litert:litert:1.4.2")
+
+Puis cliquez sur "Sync Now". (Si cette version est introuvable, essayez 1.4.1.)
+Ne declarez AUCUNE permission INTERNET dans AndroidManifest.xml : l'application est 100 % hors ligne.
